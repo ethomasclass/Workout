@@ -1,0 +1,14 @@
+{
+  "name": "BEAST 30 — Dumbbell Body Beast",
+  "short_name": "BEAST 30",
+  "description": "Body Beast style workouts for a bench and adjustable dumbbells, 30 minutes or less.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c0d10",
+  "theme_color": "#0c0d10",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
