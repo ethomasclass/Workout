@@ -199,10 +199,11 @@ function renderWorkout(w) {
         <div class="block-head"><span class="tag">${esc(t.label)}</span><span class="rounds">${b.rounds} × · ${b.rest}s rest</span></div>
         <div class="block-hint">${esc(t.hint)}</div>
         ${b.exercises.map(ex => `
-          <div class="ex-row">
+          <button class="ex-row" data-info="${esc(ex.name)}">
             <span class="n">${esc(ex.name)}${ex.tempo ? ` <span style="color:var(--dim)">· ${ex.tempo}</span>` : ''}</span>
             <span class="r">${esc(repsText(ex, b))}</span>
-          </div>
+            <span class="i">i</span>
+          </button>
           ${ex.note ? `<div class="ex-note">${esc(ex.note)}</div>` : ''}
         `).join('')}
       </div>`;
@@ -210,6 +211,7 @@ function renderWorkout(w) {
 
     <button class="btn primary cta-sticky" id="start" style="margin-top:18px">Start workout</button>
   `;
+  el.querySelectorAll('[data-info]').forEach(b => b.onclick = () => showExerciseInfo(b.dataset.info));
   $('#start').onclick = () => startSession(w);
 }
 
@@ -350,6 +352,7 @@ function renderSession() {
   const t = SET_TYPES[q.type];
   const doneCount = s.queue.filter(x => x.logged).length;
   const last = lastSetFor(q.name);
+  const info = exerciseInfo(q.name);
   const step = unit() === 'lb' ? 5 : 2.5;
 
   el.innerHTML = `
@@ -365,6 +368,8 @@ function renderSession() {
         <h2>${esc(q.name)}</h2>
         ${q.tempo ? `<div class="sub">Tempo ${esc(q.tempo)} — ${q.tempo.split('-')[0]} up, ${q.tempo.split('-')[1]} hold, ${q.tempo.split('-')[2]} down.</div>` : ''}
         ${q.note ? `<div class="sub">${esc(q.note)}</div>` : ''}
+        ${info ? `<div class="cue"><span><b>Cue</b><br>${esc(info.cue)}</span></div>` : ''}
+        ${info ? `<button class="howto" id="howBtn">How to do it →</button>` : ''}
         <div class="target"><b>${q.target}</b><span>${q.unit === 'sec' ? 'seconds' : 'reps' + (q.each ? ' per side' : '')} target</span></div>
         ${last ? `<div class="lastdo">Last time: <b>${last.weight} ${unit()} × ${last.reps}</b></div>` : ''}
 
@@ -417,6 +422,7 @@ function renderSession() {
     const v = Math.max(0, Math.round(((Number(input.value) || 0) + Number(amt)) * 100) / 100);
     input.value = v;
   });
+  if (info) $('#howBtn').onclick = () => showExerciseInfo(q.name);
   $('#logBtn').onclick = logCurrent;
   $('#skipBtn').onclick = () => {
     if (s.i < s.queue.length - 1) { s.i++; render(); scrollTop(); }
@@ -436,7 +442,7 @@ function restMarkup(s) {
     <div class="ring">
       <svg viewBox="0 0 190 190">
         <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ff6a2b"/><stop offset="1" stop-color="#e01f3d"/>
+          <stop offset="0" stop-color="#b4f042"/><stop offset="1" stop-color="#6aa513"/>
         </linearGradient></defs>
         <circle class="bgc" cx="95" cy="95" r="86"/>
         <circle class="fg" cx="95" cy="95" r="86" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - s.rest.left / s.rest.total)}"/>
@@ -460,6 +466,19 @@ function wireRest() {
   document.getElementById('skipRest').onclick = () => {
     clearInterval(restTimer); restTimer = null; s.rest = null; render();
   };
+}
+
+function showExerciseInfo(name) {
+  const info = exerciseInfo(name);
+  if (!info) return;
+  const best = bestFor(name);
+  openSheet(`
+    <div class="eyebrow">How to do it</div>
+    <h2>${esc(name)}</h2>
+    <p class="body">${esc(info.do)}</p>
+    <div class="cue" style="margin-top:16px"><span><b>Cue</b><br>${esc(info.cue)}</span></div>
+    ${best ? `<div class="lastdo" style="margin-top:14px">Your best set: <b>${best.weight} ${unit()} × ${best.reps}</b></div>` : ''}
+  `);
 }
 
 /* ------------------------------ render: plan ------------------------------ */

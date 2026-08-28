@@ -25,6 +25,13 @@ Durations are computed from the actual prescription (reps × tempo + transitions
 not guessed, and every session is verified to land at 30 minutes or under including a
 3-minute warm-up.
 
+## Exercise coaching
+
+Every one of the **55 exercises** carries a written description — how to set up and execute
+it, plus the single cue that matters most for that lift. The cue shows on the card while
+you are working; tapping any exercise (in the workout preview, or "How to do it" mid-set)
+opens the full description along with your best set for that lift.
+
 ## Tracking
 
 - Log **weight and reps for every set** as you go; the weight carries forward to the
@@ -42,8 +49,8 @@ network call anywhere in the app — so export from Settings before you clear yo
 
 ```
 index.html   app shell
-styles.css   dark UI
-data.js      the workout library + duration model
+styles.css   Body Beast green-on-black glass UI
+data.js      the workout library, exercise reference + duration model
 app.js       session engine, timers, storage, all views
 sw.js        offline cache
 ```

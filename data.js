@@ -434,3 +434,235 @@ function totalSets(w) {
 function workoutById(id) {
   return WORKOUTS.find(w => w.id === id);
 }
+
+/* ---------------------------------------------------------------
+   Exercise reference — how to do it, and the one cue that matters.
+   Keyed by the exact name used in the workouts above.
+--------------------------------------------------------------- */
+
+const EXERCISE_INFO = {
+  'Arnold Press': {
+    do: 'Sit upright on the bench, dumbbells at chin height with palms facing you. Press up while rotating your palms to face forward, then reverse the rotation on the way down.',
+    cue: 'Rotate smoothly through the whole press — do not twist at the top as an afterthought.'
+  },
+  'Bench Dip': {
+    do: 'Hands on the bench edge behind you, fingers forward, heels on the floor. Bend the elbows to lower your hips until the upper arms are parallel, then press back up.',
+    cue: 'Keep your back scraping close to the bench — drifting forward turns it into a shoulder stretch.'
+  },
+  'Bench Hip Thrust': {
+    do: 'Shoulder blades on the bench, feet flat and hip-width, a dumbbell across the hips. Drive through the heels until your torso and thighs form a straight line.',
+    cue: 'Finish with a hard glute squeeze and ribs down — do not arch your lower back to get higher.'
+  },
+  'Bench Leg Raise': {
+    do: 'Lie on the bench, hands gripping it behind your head. Raise straight legs to vertical, then lower under control without letting the heels touch down.',
+    cue: 'Press your lower back into the bench the entire set.'
+  },
+  'Bench Step-Up': {
+    do: 'Dumbbells at your sides. Place one whole foot on the bench, drive through that heel to stand tall, then lower slowly back down.',
+    cue: 'No push-off from the trailing foot — the top leg does all the work.'
+  },
+  'Bent-Over Rear Delt Fly': {
+    do: 'Hinge to roughly 45°, dumbbells hanging under your chest, slight elbow bend. Raise them out to the sides until level with your shoulders.',
+    cue: 'Lead with the pinkies and think "pull the elbows apart," not "lift the weights."'
+  },
+  'Bicycle Crunch': {
+    do: 'On your back, hands light behind the head. Bring one elbow toward the opposite knee as the other leg extends, then alternate in a steady rhythm.',
+    cue: 'Rotate from the ribcage, not by yanking on your neck.'
+  },
+  'Bulgarian Split Squat': {
+    do: 'Rear foot laces-down on the bench, front foot about two feet ahead, dumbbells at your sides. Drop the back knee toward the floor, then drive up through the front heel.',
+    cue: 'If the front knee feels crowded, step the front foot further out.'
+  },
+  'Burpee': {
+    do: 'From standing, drop your hands to the floor, jump the feet back to a plank, do a push-up, jump the feet in and stand or hop.',
+    cue: 'Keep the hips level in the plank — do not let them sag on the way down.'
+  },
+  'Chest-Supported Incline Row': {
+    do: 'Set the bench to about 45° and lie chest-down on it, dumbbells hanging. Row to your hips, squeeze, and lower under control.',
+    cue: 'Chest stays glued to the pad — if you are peeling off it, the weight is too heavy.'
+  },
+  'Close-Grip DB Press': {
+    do: 'Lie on the flat bench, dumbbells touching over your chest with palms facing each other. Press straight up keeping them together throughout.',
+    cue: 'Elbows tuck close to the ribs — this is a triceps press, not a chest press.'
+  },
+  'Close-Grip Push-Up': {
+    do: 'Push-up position with hands directly under your shoulders or narrower. Lower until the chest nearly touches, elbows brushing your sides.',
+    cue: 'Elbows point back, not out.'
+  },
+  'Concentration Curl': {
+    do: 'Seated on the bench, elbow braced against the inside of your thigh, arm hanging. Curl the dumbbell to your shoulder and lower all the way.',
+    cue: 'The upper arm never moves — only the forearm travels.'
+  },
+  'DB Bent-Over Row': {
+    do: 'Hinge at the hips to about 45° with a flat back, dumbbells hanging. Pull them to your hips, pause, and lower under control.',
+    cue: 'Pull with the elbows and squeeze the shoulder blades a beat at the top.'
+  },
+  'DB Calf Raise': {
+    do: 'Stand tall holding dumbbells, feet hip-width. Rise onto the balls of your feet as high as you can, pause, then lower slowly to a full stretch.',
+    cue: 'Two counts at the top, two on the way down — calves ignore fast reps.'
+  },
+  'DB Chest Press': {
+    do: 'Flat on the bench, feet planted, dumbbells at chest height just outside the ribs. Press up and slightly together, then lower until you feel the stretch.',
+    cue: 'Shoulder blades pinched back and down into the bench the whole set.'
+  },
+  'DB Curl': {
+    do: 'Stand tall, dumbbells at your sides, palms forward. Curl to the shoulders without swinging, then lower to a full stretch.',
+    cue: 'Elbows pinned to your ribs — if your shoulders rise, the weight is too heavy.'
+  },
+  'DB Curl (drop)': {
+    do: 'A standing curl taken to failure, then immediately drop the weight about 30% and go again — twice.',
+    cue: 'No rest between drops. The set ends when you cannot complete a clean rep at the lightest load.'
+  },
+  'DB Deadlift': {
+    do: 'Dumbbells in front of your thighs, feet hip-width. Push the hips back with a flat back until the weights reach mid-shin, then drive the hips forward to stand.',
+    cue: 'Hips and shoulders rise together — this is a hinge, not a squat.'
+  },
+  'DB Deadlift to Row': {
+    do: 'Perform a dumbbell deadlift, and at the bottom of the hinge add a full row to your hips before standing back up.',
+    cue: 'Row in the hinged position — do not start standing up until the row is finished.'
+  },
+  'DB Fly': {
+    do: 'Flat on the bench, dumbbells above your chest with a soft, fixed elbow bend. Open wide until you feel the chest stretch, then hug them back together.',
+    cue: 'The elbow angle never changes — if it does, you are pressing.'
+  },
+  'DB High Pull': {
+    do: 'Dumbbells in front of the thighs. Dip slightly, then explosively pull them up to shoulder height with the elbows leading high and wide.',
+    cue: 'Drive with the hips first, arms second.'
+  },
+  'DB Kickback': {
+    do: 'Hinge forward with your upper arms tight to your sides and elbows bent 90°. Straighten the arms behind you, squeeze, then return.',
+    cue: 'Only the forearm moves — the upper arm stays parallel to the floor.'
+  },
+  'DB Pullover': {
+    do: 'Lie along the bench holding one dumbbell over your chest with both hands. Lower it back behind your head until you feel a deep stretch, then pull it back over.',
+    cue: 'Ribs stay down, arms nearly straight — let the lats and chest do the pulling.'
+  },
+  'DB Reverse Lunge': {
+    do: 'Dumbbells at your sides. Step one foot back and drop that knee toward the floor, then drive through the front heel to return.',
+    cue: 'Torso stays vertical and the front shin near-vertical.'
+  },
+  'DB Reverse Lunge to Curl': {
+    do: 'Step back into a reverse lunge, and as you drive back up to standing, curl both dumbbells to your shoulders.',
+    cue: 'Finish the lunge first, then curl — do not let them blur together.'
+  },
+  'DB Romanian Deadlift': {
+    do: 'Stand tall with dumbbells at your thighs, knees softly bent. Push the hips straight back, letting the weights scrape down your legs, until the hamstrings pull tight, then stand.',
+    cue: 'Weights stay in contact with your legs the whole way — the range comes from the hips, not the arms.'
+  },
+  'DB Shrug': {
+    do: 'Stand tall, dumbbells at your sides, arms straight. Lift your shoulders straight toward your ears, hold, and lower fully.',
+    cue: 'Straight up and down — never roll the shoulders.'
+  },
+  'DB Squat': {
+    do: 'Dumbbells at your sides, feet shoulder-width. Sit down between your hips keeping the chest tall, then drive back up through mid-foot.',
+    cue: 'Knees track over the toes; go as deep as you can hold a flat back.'
+  },
+  'DB Squat to Press (Thruster)': {
+    do: 'Dumbbells racked at your shoulders. Squat to depth, then use the drive out of the bottom to press them overhead in one motion.',
+    cue: 'The press is powered by the legs — do not pause at standing.'
+  },
+  'DB Swing': {
+    do: 'One dumbbell held by the head with both hands. Hinge and hike it between your legs, then snap the hips forward to float it to chest height.',
+    cue: 'The hips throw the weight; your arms are just ropes.'
+  },
+  'DB Thruster': {
+    do: 'Same as the squat to press: dumbbells at the shoulders, squat, then explode up into an overhead press.',
+    cue: 'Full lockout overhead, full depth at the bottom, no stopping in between.'
+  },
+  'DB Upright Row': {
+    do: 'Dumbbells in front of your thighs, palms in. Pull straight up along your body to about chest height, elbows leading above the hands.',
+    cue: 'Stop at chest height — pulling to the chin grinds the shoulder.'
+  },
+  'Flat DB Press': {
+    do: 'Flat on the bench, feet planted, dumbbells just outside the ribs at chest level. Press up and slightly together, lower under control.',
+    cue: 'Wrists stacked over the elbows at the bottom.'
+  },
+  'Front Raise': {
+    do: 'Dumbbells in front of your thighs, palms down. Raise them straight forward to shoulder height with straight-ish arms, then lower slowly.',
+    cue: 'No hip swing — if you have to lean back to start it, go lighter.'
+  },
+  'Goblet Squat': {
+    do: 'Hold one dumbbell vertically against your chest. Squat between your hips until the elbows pass inside the knees, then drive up.',
+    cue: 'Chest tall and elbows inside the knees at the bottom.'
+  },
+  'Goblet Sumo Squat': {
+    do: 'Same goblet hold with a wider stance and toes turned out about 30°. Squat straight down between the hips.',
+    cue: 'Actively push the knees out over the toes on the way down.'
+  },
+  'Hammer Curl': {
+    do: 'Dumbbells at your sides with palms facing in. Curl straight up keeping the neutral grip, then lower fully.',
+    cue: 'Palms stay facing each other the whole rep — no rotation.'
+  },
+  'Hollow Hold': {
+    do: 'On your back, press the lower back flat, then lift the shoulder blades and straight legs a few inches off the floor and hold.',
+    cue: 'Lower back stays glued down — raise the legs higher if it lifts.'
+  },
+  'Incline DB Fly': {
+    do: 'Bench at 30–45°, dumbbells above the chest with a soft fixed elbow bend. Open wide to a stretch, then hug back together.',
+    cue: 'Stop the descent when you feel the stretch, not when the weights hit your shoulders.'
+  },
+  'Incline DB Press': {
+    do: 'Bench at 30–45°, feet planted. Press the dumbbells from just outside the upper chest to lockout, then lower under control.',
+    cue: 'Any steeper than 45° and it becomes a shoulder press.'
+  },
+  'Incline Push-Up (hands on bench)': {
+    do: 'Hands on the bench edge, body in a straight line from head to heels. Lower the chest to the bench, then press away.',
+    cue: 'The easiest push-up angle — use it to grind out reps once the floor version dies.'
+  },
+  'Lateral Raise': {
+    do: 'Dumbbells at your sides with a slight elbow bend. Raise them straight out until level with the shoulders, then lower slowly.',
+    cue: 'Lead with the elbows and stop at shoulder height — higher just recruits traps.'
+  },
+  'Lying DB Skull Crusher': {
+    do: 'Flat on the bench, dumbbells locked out over the chest, palms facing each other. Bend only the elbows to lower them beside your ears, then extend.',
+    cue: 'Upper arms stay vertical and still — nothing but the forearms move.'
+  },
+  'Mountain Climber': {
+    do: 'From a tall plank, drive one knee toward your chest and switch feet rapidly.',
+    cue: 'Hips stay low and level — do not let them pike up as you speed up.'
+  },
+  'One-Arm DB Row': {
+    do: 'One knee and the same-side hand on the bench, back flat and parallel to the floor. Row the dumbbell to your hip, squeeze, and lower to a full stretch.',
+    cue: 'Keep your shoulders square — do not rotate the torso to move more weight.'
+  },
+  'Overhead DB Triceps Extension': {
+    do: 'Seated or standing, one dumbbell held overhead with both hands. Lower it behind your head by bending only the elbows, then press back up.',
+    cue: 'Elbows point forward and stay tight — do not let them flare out.'
+  },
+  'Plank': {
+    do: 'Forearms under the shoulders, body in a straight line from head to heels, and hold.',
+    cue: 'Squeeze glutes and brace the abs — a plank is a hard contraction, not a rest.'
+  },
+  'Plank Row': {
+    do: 'Plank over two dumbbells with feet wide. Row one dumbbell to your hip while the rest of your body stays still, then alternate.',
+    cue: 'Do not let the hips rotate — resisting the twist is the whole point.'
+  },
+  'Push-Up': {
+    do: 'Hands slightly wider than the shoulders, body in a straight line. Lower the chest to just above the floor, then press up.',
+    cue: 'Elbows at about 45° from the body, never flared to 90°.'
+  },
+  'Renegade Row': {
+    do: 'Push-up position gripping two dumbbells, feet wide for balance. Row one to your hip, set it down, then row the other.',
+    cue: 'Widen the feet and keep the hips square — if you are rocking side to side, go lighter.'
+  },
+  'Russian Twist': {
+    do: 'Sit with knees bent and heels light on the floor, torso leaned back, holding one dumbbell. Rotate it side to side, touching down by each hip.',
+    cue: 'Turn the shoulders, not just the arms.'
+  },
+  'Seated DB Shoulder Press': {
+    do: 'Bench upright with your back supported, dumbbells at ear height, palms forward. Press to lockout, then lower to ears.',
+    cue: 'Ribs down — do not press by arching your lower back off the pad.'
+  },
+  'Skull Crusher (drop)': {
+    do: 'A lying skull crusher taken to failure, then drop the weight about 30% and continue — twice.',
+    cue: 'No rest between drops, and keep the upper arms vertical even as it burns.'
+  },
+  'V-Up': {
+    do: 'Lie flat with arms overhead. Lift the straight legs and torso at the same time and reach for your toes, then lower under control.',
+    cue: 'Reach past your feet rather than curling into a ball.'
+  }
+};
+
+function exerciseInfo(name) {
+  return EXERCISE_INFO[name] || null;
+}
