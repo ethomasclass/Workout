@@ -55,6 +55,11 @@ app.js       session engine, timers, storage, all views
 sw.js        offline cache
 ```
 
+## Single-file build
+
+`./build-single-file.sh` inlines the CSS and JS into `dist/beast30.html` — one
+self-contained file you can AirDrop to a phone, email to yourself, or drop on any host.
+
 ## Running it
 
 - **Locally:** open `index.html` directly, or `python3 -m http.server` from this folder

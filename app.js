@@ -668,11 +668,31 @@ function openSettings() {
   };
 }
 
-function exportData() {
-  const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+/* When the app is running as a published artifact, saving a file goes
+   through the viewer's own confirmation instead of a plain download. */
+const downloadsReady = (window.claude && typeof window.claude.use === 'function')
+  ? Promise.resolve(window.claude.use('downloads')).catch(() => null)
+  : Promise.resolve(null);
+
+async function exportData() {
+  const json = JSON.stringify(store, null, 2);
+  const filename = `beast30-${dayKey(Date.now())}.json`;
+
+  const dl = await downloadsReady;
+  if (dl) {
+    try {
+      await dl.save({ filename, data: json });
+      toast('Exported');
+    } catch (e) {
+      toast(e && e.code === 'declined' ? 'Export cancelled' : 'Could not save the file');
+    }
+    return;
+  }
+
+  const blob = new Blob([json], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `beast30-${dayKey(Date.now())}.json`;
+  a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   toast('Exported');
