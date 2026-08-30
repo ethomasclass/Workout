@@ -1,0 +1,23 @@
+{
+  "packageId": "com.ethomasclass.beast30",
+  "host": "ethomasclass.github.io",
+  "name": "BEAST 30",
+  "launcherName": "BEAST 30",
+  "display": "standalone",
+  "themeColor": "#06080a",
+  "navigationColor": "#06080a",
+  "backgroundColor": "#06080a",
+  "enableNotifications": false,
+  "startUrl": "/Workout/",
+  "iconUrl": "https://ethomasclass.github.io/Workout/icon-512.png",
+  "maskableIconUrl": "https://ethomasclass.github.io/Workout/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": { "path": "./android.keystore", "alias": "beast30" },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://ethomasclass.github.io/Workout/manifest.json",
+  "fallbackType": "customtabs",
+  "orientation": "portrait"
+}

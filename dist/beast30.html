@@ -7,7 +7,7 @@
 <meta name="description" content="Body Beast style workouts built for a bench and adjustable dumbbells — every session 30 minutes or less, with full weight and rep tracking.">
 <title>BEAST 30</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
@@ -114,7 +114,7 @@ h1, h2, h3 { margin: 0; letter-spacing: -.02em; }
 
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   padding-bottom: var(--safe-b);
   background: rgba(6,8,10,.72);
   backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
@@ -122,7 +122,7 @@ h1, h2, h3 { margin: 0; letter-spacing: -.02em; }
 }
 .tabbar button {
   height: var(--tabh); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--dim);
+  font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--dim);
 }
 .tabbar button span { font-size: 17px; line-height: 1; }
 .tabbar button.active { color: var(--text); }
@@ -366,9 +366,125 @@ button.ex-row:active .i { color: var(--accent); border-color: rgba(158,222,46,.4
   .page-title { font-size: 30px; }
 }
 
+/* ------------------------------ opening animation ------------------------------ */
+.splash {
+  position: fixed; inset: 0; z-index: 90;
+  display: grid; place-items: center;
+  background:
+    radial-gradient(70% 50% at 50% 45%, rgba(158,222,46,.16), transparent 65%),
+    #06080a;
+  transition: opacity .45s ease, visibility .45s;
+}
+.splash.done { opacity: 0; visibility: hidden; pointer-events: none; }
+.splash-inner { display: grid; justify-items: center; gap: 14px; padding: 24px; }
+
+.splash-mark {
+  display: grid; place-items: center; width: 78px; height: 78px; border-radius: 22px;
+  background: var(--grad); color: var(--ink);
+  font-size: 24px; font-weight: 900; letter-spacing: -.04em;
+  box-shadow: 0 10px 40px rgba(158,222,46,.45);
+  animation: slam .62s cubic-bezier(.2,1.5,.4,1) both;
+}
+.splash-word {
+  position: relative; overflow: hidden;
+  font-size: 34px; font-weight: 800; letter-spacing: .16em; line-height: 1;
+  animation: rise-in .5s ease .38s both;
+}
+.splash-word span { color: var(--accent); }
+.splash-word .shine {
+  position: absolute; top: -20%; bottom: -20%; width: 44px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+  animation: shine .85s ease .72s both;
+}
+.splash-tag {
+  font-size: 11px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--dim);
+  animation: rise-in .5s ease .56s both;
+}
+.splash-bar {
+  width: 132px; height: 3px; border-radius: 3px; margin-top: 8px;
+  background: rgba(255,255,255,.09); overflow: hidden;
+  animation: rise-in .4s ease .6s both;
+}
+.splash-bar i { display: block; height: 100%; width: 100%; background: var(--grad); transform-origin: left;
+  animation: load-bar 1.05s cubic-bezier(.5,0,.2,1) .62s both; }
+
+@keyframes slam {
+  0%   { opacity: 0; transform: scale(2.1) rotate(-8deg); filter: blur(6px); }
+  60%  { opacity: 1; transform: scale(.92) rotate(0deg);  filter: blur(0); }
+  100% { transform: scale(1); }
+}
+@keyframes rise-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes shine   { from { transform: translateX(-160%) skewX(-18deg); } to { transform: translateX(560%) skewX(-18deg); } }
+@keyframes load-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .splash, .splash * { animation: none !important; }
+  .splash { transition: none; }
+}
+
+/* ------------------------------ fuel ------------------------------ */
+.fuel-card { position: relative; overflow: hidden; }
+.fuel-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+.fuel-head h3 { font-size: 15px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.fuel-head .pct { margin-left: auto; font-size: 12.5px; font-weight: 700; color: var(--dim); font-variant-numeric: tabular-nums; }
+.fuel-head .pct.hit { color: var(--accent); }
+
+.amount { display: flex; align-items: baseline; gap: 6px; }
+.amount b { font-size: 40px; font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.amount span { color: var(--muted); font-size: 14px; font-weight: 600; }
+.amount .goal { margin-left: auto; color: var(--dim); font-size: 12.5px; font-weight: 600; }
+
+.meter { height: 10px; border-radius: 10px; background: rgba(255,255,255,.07); overflow: hidden; margin: 14px 0 4px; }
+.meter i { display: block; height: 100%; border-radius: 10px; background: var(--grad); box-shadow: 0 0 14px rgba(158,222,46,.45); transition: width .45s cubic-bezier(.3,1,.4,1); }
+.meter.blue i { background: linear-gradient(135deg, #5fe3ff, #1f8fd6); box-shadow: 0 0 14px rgba(95,227,255,.4); }
+.left-note { color: var(--dim); font-size: 12px; font-weight: 600; }
+
+.adds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px; }
+.add {
+  padding: 12px 6px; border-radius: 13px; text-align: center;
+  font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;
+  background: var(--glass-2); border: 1px solid var(--glass-br);
+  backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+}
+.add:active { background: rgba(158,222,46,.16); border-color: rgba(158,222,46,.4); color: var(--accent); }
+.add.wide { grid-column: 1 / -1; color: var(--muted); font-weight: 600; }
+
+.entries { margin-top: 14px; }
+.entry { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line-soft); font-size: 13px; }
+.entry .t { color: var(--dim); width: 66px; font-variant-numeric: tabular-nums; }
+.entry .a { flex: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.entry .x { color: var(--dim); font-size: 16px; padding: 2px 6px; }
+.entry .x:active { color: #ff7a7a; }
+
+.week { display: flex; align-items: flex-end; gap: 8px; height: 96px; margin-top: 4px; }
+.week .col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; }
+.week .bar { flex: 1; width: 100%; border-radius: 7px; background: rgba(255,255,255,.05); display: flex; align-items: flex-end; overflow: hidden; }
+.week .bar i { width: 100%; border-radius: 7px; background: linear-gradient(180deg, #b4f042, #6aa513); min-height: 3px; transition: height .4s ease; }
+.week.blue .bar i { background: linear-gradient(180deg, #5fe3ff, #1f8fd6); }
+.week .bar.today { outline: 1px solid rgba(158,222,46,.35); outline-offset: -1px; }
+.week .dl { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.week .col.hit .dl { color: var(--accent); }
+
+.goal-inputs { display: grid; gap: 12px; margin-top: 6px; }
+.goal-field { background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 15px; padding: 10px 14px 12px; }
+.goal-field label { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-bottom: 4px; }
+.goal-field input { width: 100%; background: none; border: 0; outline: none; font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.goal-field input::-webkit-outer-spin-button, .goal-field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.goal-hint { color: var(--dim); font-size: 12.5px; line-height: 1.5; margin-top: 12px; }
+
 </style>
 </head>
 <body>
+
+<div class="splash" id="splash">
+  <div class="splash-inner">
+    <div class="splash-mark">B30</div>
+    <div class="splash-word">BEAST<span>30</span><i class="shine"></i></div>
+    <div class="splash-tag">Bench · Dumbbells · 30 minutes</div>
+    <div class="splash-bar"><i></i></div>
+  </div>
+</div>
 
 <header class="topbar">
   <button class="back" id="backBtn" hidden aria-label="Back">‹</button>
@@ -384,6 +500,7 @@ button.ex-row:active .i { color: var(--accent); border-color: rgba(158,222,46,.4
 
 <nav class="tabbar" id="tabbar">
   <button data-tab="train"   class="active"><span>◈</span>Train</button>
+  <button data-tab="fuel"><span>◍</span>Fuel</button>
   <button data-tab="plan"><span>▤</span>Plan</button>
   <button data-tab="history"><span>◷</span>History</button>
   <button data-tab="stats"><span>◮</span>Stats</button>
@@ -1076,9 +1193,13 @@ const restLayer = document.getElementById('restLayer');
 
 const defaultStore = () => ({
   version: 1,
-  settings: { unit: 'lb', autoRest: true, sound: true, keepAwake: true },
+  settings: {
+    unit: 'lb', autoRest: true, sound: true, keepAwake: true,
+    goals: { water: 2960, protein: 150 }   // water in ml (~100 oz), protein in grams
+  },
   lastWeights: {},   // exercise name -> weight last used
-  history: []        // completed sessions, newest last
+  history: [],       // completed sessions, newest last
+  fuel: {}           // 'YYYY-MM-DD' -> { water: [{a,t}], protein: [{a,t}] }
 });
 
 let store = load();
@@ -1088,7 +1209,14 @@ let restTimer = null, tickTimer = null, wakeLock = null;
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY));
-    if (raw && raw.version === 1) return Object.assign(defaultStore(), raw);
+    if (raw && raw.version === 1) {
+      const base = defaultStore();
+      const s = Object.assign(base, raw);
+      // settings gained new keys over time — merge rather than replace
+      s.settings = Object.assign(defaultStore().settings, raw.settings || {});
+      s.settings.goals = Object.assign(defaultStore().settings.goals, (raw.settings || {}).goals || {});
+      return s;
+    }
   } catch (e) { /* corrupt or unavailable — start clean */ }
   return defaultStore();
 }
@@ -1150,6 +1278,45 @@ async function keepAwake(on) {
   } catch (e) { /* not supported / denied */ }
 }
 
+/* ------------------------------ fuel ------------------------------ */
+
+const ML_PER_OZ = 29.5735;
+const waterUnit = () => (unit() === 'lb' ? 'oz' : 'ml');
+const mlToDisplay = ml => (waterUnit() === 'oz' ? Math.round(ml / ML_PER_OZ) : Math.round(ml));
+const displayToMl = v => (waterUnit() === 'oz' ? v * ML_PER_OZ : v);
+// Quick-add sizes: a glass, a big glass, a bottle, a shaker.
+const waterAdds = () => (waterUnit() === 'oz' ? [8, 12, 16, 24, 32] : [250, 330, 500, 750, 1000]);
+const proteinAdds = [20, 25, 30, 40, 50];
+
+function fuelDay(key) {
+  const d = store.fuel[key];
+  return { water: (d && d.water) || [], protein: (d && d.protein) || [] };
+}
+function fuelTotal(key, kind) {
+  return fuelDay(key)[kind].reduce((s, e) => s + e.a, 0);
+}
+function addFuel(kind, amount) {
+  const key = dayKey(Date.now());
+  const day = store.fuel[key] || (store.fuel[key] = { water: [], protein: [] });
+  (day[kind] = day[kind] || []).push({ a: amount, t: Date.now() });
+  save();
+}
+function removeFuel(kind, ts) {
+  const key = dayKey(Date.now());
+  const day = store.fuel[key];
+  if (!day || !day[kind]) return;
+  day[kind] = day[kind].filter(e => e.t !== ts);
+  save();
+}
+function lastDays(n) {
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 864e5);
+    out.push({ key: dayKey(d.getTime()), date: d });
+  }
+  return out;
+}
+
 /* ------------------------------ history lookups ------------------------------ */
 
 function lastSessionOf(workoutId) {
@@ -1196,6 +1363,7 @@ function render() {
 
   if (state.session) return renderSession();
   if (state.workoutId) return renderWorkout(workoutById(state.workoutId));
+  if (state.tab === 'fuel') return renderFuel();
   if (state.tab === 'plan') return renderPlan();
   if (state.tab === 'history') return renderHistory();
   if (state.tab === 'stats') return renderStats();
@@ -1228,7 +1396,8 @@ function renderTrain() {
     }).join('')}
   `;
 
-  el.querySelectorAll('[data-phase]').forEach(b => b.onclick = () => { state.phase = b.dataset.phase; render(); });
+  el.querySelectorAll('[data-phase]').forEach(b => b.onclick = () => { state.phase = b.dataset.phase; render();
+ });
   el.querySelectorAll('[data-workout]').forEach(b => b.onclick = () => { state.workoutId = b.dataset.workout; render(); scrollTop(); });
 }
 
@@ -1546,6 +1715,151 @@ function showExerciseInfo(name) {
   `);
 }
 
+/* ------------------------------ render: fuel ------------------------------ */
+
+function renderFuel() {
+  const today = dayKey(Date.now());
+  const goals = store.settings.goals;
+  const wMl = fuelTotal(today, 'water');
+  const pG  = fuelTotal(today, 'protein');
+  const wPct = Math.min(100, (wMl / goals.water) * 100);
+  const pPct = Math.min(100, (pG / goals.protein) * 100);
+  const wu = waterUnit();
+
+  const day = fuelDay(today);
+  const entries = [
+    ...day.water.map(e => ({ ...e, kind: 'water' })),
+    ...day.protein.map(e => ({ ...e, kind: 'protein' }))
+  ].sort((x, y) => y.t - x.t);
+
+  const week = lastDays(7);
+  const bars = (kind, goal, cls) => `
+    <div class="week ${cls}">
+      ${week.map(d => {
+        const v = fuelTotal(d.key, kind);
+        const hit = v >= goal;
+        return `<div class="col ${hit ? 'hit' : ''}">
+          <div class="bar ${d.key === today ? 'today' : ''}"><i style="height:${Math.min(100, (v / goal) * 100)}%"></i></div>
+          <div class="dl">${d.date.toLocaleDateString(undefined, { weekday: 'narrow' })}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+
+  el.innerHTML = `
+    <h1 class="page-title">Fuel</h1>
+    <p class="page-sub">Water and protein for ${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}.</p>
+
+    <div class="card fuel-card">
+      <div class="fuel-head">
+        <h3>Water</h3>
+        <span class="pct ${wPct >= 100 ? 'hit' : ''}">${Math.round(wPct)}%</span>
+      </div>
+      <div class="amount">
+        <b>${mlToDisplay(wMl)}</b><span>${wu}</span>
+        <span class="goal">of ${mlToDisplay(goals.water)} ${wu}</span>
+      </div>
+      <div class="meter blue"><i style="width:${wPct}%"></i></div>
+      <div class="left-note">${wMl >= goals.water
+        ? 'Goal hit. Nice.'
+        : `${mlToDisplay(goals.water - wMl)} ${wu} to go`}</div>
+      <div class="adds">
+        ${waterAdds().map(v => `<button class="add" data-add="water:${v}">+${v}</button>`).join('')}
+        <button class="add wide" data-custom="water">Custom amount</button>
+      </div>
+    </div>
+
+    <div class="card fuel-card">
+      <div class="fuel-head">
+        <h3>Protein</h3>
+        <span class="pct ${pPct >= 100 ? 'hit' : ''}">${Math.round(pPct)}%</span>
+      </div>
+      <div class="amount">
+        <b>${Math.round(pG)}</b><span>g</span>
+        <span class="goal">of ${goals.protein} g</span>
+      </div>
+      <div class="meter"><i style="width:${pPct}%"></i></div>
+      <div class="left-note">${pG >= goals.protein
+        ? 'Goal hit. Nice.'
+        : `${Math.round(goals.protein - pG)} g to go`}</div>
+      <div class="adds">
+        ${proteinAdds.map(v => `<button class="add" data-add="protein:${v}">+${v}</button>`).join('')}
+        <button class="add wide" data-custom="protein">Custom amount</button>
+      </div>
+    </div>
+
+    <div class="section-label">Today's log</div>
+    ${entries.length ? `<div class="card entries" style="padding-top:6px">
+      ${entries.map(e => `
+        <div class="entry">
+          <span class="t">${new Date(e.t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span>
+          <span class="a">${e.kind === 'water' ? mlToDisplay(e.a) + ' ' + wu + ' water' : Math.round(e.a) + ' g protein'}</span>
+          <button class="x" data-del="${e.kind}:${e.t}" aria-label="Remove">×</button>
+        </div>`).join('')}
+    </div>` : `<div class="empty">Nothing logged today. Tap a button above.</div>`}
+
+    <div class="section-label">Last 7 days</div>
+    <div class="card">
+      <div class="left-note" style="margin-bottom:10px">Water</div>
+      ${bars('water', goals.water, 'blue')}
+      <div class="left-note" style="margin:18px 0 10px">Protein</div>
+      ${bars('protein', goals.protein, '')}
+    </div>
+
+    <button class="btn ghost" id="editGoals">Edit daily goals</button>
+  `;
+
+  el.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+    const [kind, v] = b.dataset.add.split(':');
+    addFuel(kind, kind === 'water' ? displayToMl(Number(v)) : Number(v));
+    render();
+  });
+  el.querySelectorAll('[data-custom]').forEach(b => b.onclick = () => customFuel(b.dataset.custom));
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const [kind, ts] = b.dataset.del.split(':');
+    removeFuel(kind, Number(ts));
+    render();
+  });
+  $('#editGoals').onclick = editGoals;
+}
+
+function customFuel(kind) {
+  const label = kind === 'water' ? `How much water? (${waterUnit()})` : 'How much protein? (g)';
+  const raw = prompt(label);
+  if (raw === null) return;
+  const v = Number(raw);
+  if (!v || v <= 0) { toast('Enter a number greater than zero'); return; }
+  addFuel(kind, kind === 'water' ? displayToMl(v) : v);
+  render();
+}
+
+function editGoals() {
+  const g = store.settings.goals;
+  const wu = waterUnit();
+  openSheet(`
+    <h2>Daily goals</h2>
+    <div class="goal-inputs">
+      <div class="goal-field">
+        <label>Water (${wu})</label>
+        <input id="goalWater" type="number" inputmode="numeric" min="1" value="${mlToDisplay(g.water)}">
+      </div>
+      <div class="goal-field">
+        <label>Protein (g)</label>
+        <input id="goalProtein" type="number" inputmode="numeric" min="1" value="${g.protein}">
+      </div>
+    </div>
+    <p class="goal-hint">A common target while lifting is around 1 gram of protein per pound of
+    bodyweight, and roughly half your bodyweight in ounces of water — more on training days.</p>
+    <button class="btn primary" id="saveGoals" style="margin-top:16px">Save goals</button>
+  `);
+  document.getElementById('saveGoals').onclick = () => {
+    const w = Number(document.getElementById('goalWater').value);
+    const p = Number(document.getElementById('goalProtein').value);
+    if (!w || !p || w <= 0 || p <= 0) { toast('Both goals need to be greater than zero'); return; }
+    store.settings.goals = { water: displayToMl(w), protein: p };
+    save(); closeSheet(); render(); toast('Goals updated');
+  };
+}
+
 /* ------------------------------ render: plan ------------------------------ */
 
 function renderPlan() {
@@ -1819,6 +2133,20 @@ document.addEventListener('visibilitychange', () => {
 
 
 render();
+
+/* Opening sequence — runs once per load, tap to skip. */
+(function splash() {
+  const s = document.getElementById('splash');
+  if (!s) return;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dismiss = () => {
+    if (s.classList.contains('done')) return;
+    s.classList.add('done');
+    setTimeout(() => s.remove(), 500);
+  };
+  s.addEventListener('click', dismiss);
+  setTimeout(dismiss, reduced ? 0 : 1850);
+})();
 
 </script>
 </body>

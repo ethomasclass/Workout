@@ -11,9 +11,13 @@ const restLayer = document.getElementById('restLayer');
 
 const defaultStore = () => ({
   version: 1,
-  settings: { unit: 'lb', autoRest: true, sound: true, keepAwake: true },
+  settings: {
+    unit: 'lb', autoRest: true, sound: true, keepAwake: true,
+    goals: { water: 2960, protein: 150 }   // water in ml (~100 oz), protein in grams
+  },
   lastWeights: {},   // exercise name -> weight last used
-  history: []        // completed sessions, newest last
+  history: [],       // completed sessions, newest last
+  fuel: {}           // 'YYYY-MM-DD' -> { water: [{a,t}], protein: [{a,t}] }
 });
 
 let store = load();
@@ -23,7 +27,14 @@ let restTimer = null, tickTimer = null, wakeLock = null;
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY));
-    if (raw && raw.version === 1) return Object.assign(defaultStore(), raw);
+    if (raw && raw.version === 1) {
+      const base = defaultStore();
+      const s = Object.assign(base, raw);
+      // settings gained new keys over time — merge rather than replace
+      s.settings = Object.assign(defaultStore().settings, raw.settings || {});
+      s.settings.goals = Object.assign(defaultStore().settings.goals, (raw.settings || {}).goals || {});
+      return s;
+    }
   } catch (e) { /* corrupt or unavailable — start clean */ }
   return defaultStore();
 }
@@ -85,6 +96,45 @@ async function keepAwake(on) {
   } catch (e) { /* not supported / denied */ }
 }
 
+/* ------------------------------ fuel ------------------------------ */
+
+const ML_PER_OZ = 29.5735;
+const waterUnit = () => (unit() === 'lb' ? 'oz' : 'ml');
+const mlToDisplay = ml => (waterUnit() === 'oz' ? Math.round(ml / ML_PER_OZ) : Math.round(ml));
+const displayToMl = v => (waterUnit() === 'oz' ? v * ML_PER_OZ : v);
+// Quick-add sizes: a glass, a big glass, a bottle, a shaker.
+const waterAdds = () => (waterUnit() === 'oz' ? [8, 12, 16, 24, 32] : [250, 330, 500, 750, 1000]);
+const proteinAdds = [20, 25, 30, 40, 50];
+
+function fuelDay(key) {
+  const d = store.fuel[key];
+  return { water: (d && d.water) || [], protein: (d && d.protein) || [] };
+}
+function fuelTotal(key, kind) {
+  return fuelDay(key)[kind].reduce((s, e) => s + e.a, 0);
+}
+function addFuel(kind, amount) {
+  const key = dayKey(Date.now());
+  const day = store.fuel[key] || (store.fuel[key] = { water: [], protein: [] });
+  (day[kind] = day[kind] || []).push({ a: amount, t: Date.now() });
+  save();
+}
+function removeFuel(kind, ts) {
+  const key = dayKey(Date.now());
+  const day = store.fuel[key];
+  if (!day || !day[kind]) return;
+  day[kind] = day[kind].filter(e => e.t !== ts);
+  save();
+}
+function lastDays(n) {
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 864e5);
+    out.push({ key: dayKey(d.getTime()), date: d });
+  }
+  return out;
+}
+
 /* ------------------------------ history lookups ------------------------------ */
 
 function lastSessionOf(workoutId) {
@@ -131,6 +181,7 @@ function render() {
 
   if (state.session) return renderSession();
   if (state.workoutId) return renderWorkout(workoutById(state.workoutId));
+  if (state.tab === 'fuel') return renderFuel();
   if (state.tab === 'plan') return renderPlan();
   if (state.tab === 'history') return renderHistory();
   if (state.tab === 'stats') return renderStats();
@@ -163,7 +214,8 @@ function renderTrain() {
     }).join('')}
   `;
 
-  el.querySelectorAll('[data-phase]').forEach(b => b.onclick = () => { state.phase = b.dataset.phase; render(); });
+  el.querySelectorAll('[data-phase]').forEach(b => b.onclick = () => { state.phase = b.dataset.phase; render();
+ });
   el.querySelectorAll('[data-workout]').forEach(b => b.onclick = () => { state.workoutId = b.dataset.workout; render(); scrollTop(); });
 }
 
@@ -481,6 +533,151 @@ function showExerciseInfo(name) {
   `);
 }
 
+/* ------------------------------ render: fuel ------------------------------ */
+
+function renderFuel() {
+  const today = dayKey(Date.now());
+  const goals = store.settings.goals;
+  const wMl = fuelTotal(today, 'water');
+  const pG  = fuelTotal(today, 'protein');
+  const wPct = Math.min(100, (wMl / goals.water) * 100);
+  const pPct = Math.min(100, (pG / goals.protein) * 100);
+  const wu = waterUnit();
+
+  const day = fuelDay(today);
+  const entries = [
+    ...day.water.map(e => ({ ...e, kind: 'water' })),
+    ...day.protein.map(e => ({ ...e, kind: 'protein' }))
+  ].sort((x, y) => y.t - x.t);
+
+  const week = lastDays(7);
+  const bars = (kind, goal, cls) => `
+    <div class="week ${cls}">
+      ${week.map(d => {
+        const v = fuelTotal(d.key, kind);
+        const hit = v >= goal;
+        return `<div class="col ${hit ? 'hit' : ''}">
+          <div class="bar ${d.key === today ? 'today' : ''}"><i style="height:${Math.min(100, (v / goal) * 100)}%"></i></div>
+          <div class="dl">${d.date.toLocaleDateString(undefined, { weekday: 'narrow' })}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+
+  el.innerHTML = `
+    <h1 class="page-title">Fuel</h1>
+    <p class="page-sub">Water and protein for ${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}.</p>
+
+    <div class="card fuel-card">
+      <div class="fuel-head">
+        <h3>Water</h3>
+        <span class="pct ${wPct >= 100 ? 'hit' : ''}">${Math.round(wPct)}%</span>
+      </div>
+      <div class="amount">
+        <b>${mlToDisplay(wMl)}</b><span>${wu}</span>
+        <span class="goal">of ${mlToDisplay(goals.water)} ${wu}</span>
+      </div>
+      <div class="meter blue"><i style="width:${wPct}%"></i></div>
+      <div class="left-note">${wMl >= goals.water
+        ? 'Goal hit. Nice.'
+        : `${mlToDisplay(goals.water - wMl)} ${wu} to go`}</div>
+      <div class="adds">
+        ${waterAdds().map(v => `<button class="add" data-add="water:${v}">+${v}</button>`).join('')}
+        <button class="add wide" data-custom="water">Custom amount</button>
+      </div>
+    </div>
+
+    <div class="card fuel-card">
+      <div class="fuel-head">
+        <h3>Protein</h3>
+        <span class="pct ${pPct >= 100 ? 'hit' : ''}">${Math.round(pPct)}%</span>
+      </div>
+      <div class="amount">
+        <b>${Math.round(pG)}</b><span>g</span>
+        <span class="goal">of ${goals.protein} g</span>
+      </div>
+      <div class="meter"><i style="width:${pPct}%"></i></div>
+      <div class="left-note">${pG >= goals.protein
+        ? 'Goal hit. Nice.'
+        : `${Math.round(goals.protein - pG)} g to go`}</div>
+      <div class="adds">
+        ${proteinAdds.map(v => `<button class="add" data-add="protein:${v}">+${v}</button>`).join('')}
+        <button class="add wide" data-custom="protein">Custom amount</button>
+      </div>
+    </div>
+
+    <div class="section-label">Today's log</div>
+    ${entries.length ? `<div class="card entries" style="padding-top:6px">
+      ${entries.map(e => `
+        <div class="entry">
+          <span class="t">${new Date(e.t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span>
+          <span class="a">${e.kind === 'water' ? mlToDisplay(e.a) + ' ' + wu + ' water' : Math.round(e.a) + ' g protein'}</span>
+          <button class="x" data-del="${e.kind}:${e.t}" aria-label="Remove">×</button>
+        </div>`).join('')}
+    </div>` : `<div class="empty">Nothing logged today. Tap a button above.</div>`}
+
+    <div class="section-label">Last 7 days</div>
+    <div class="card">
+      <div class="left-note" style="margin-bottom:10px">Water</div>
+      ${bars('water', goals.water, 'blue')}
+      <div class="left-note" style="margin:18px 0 10px">Protein</div>
+      ${bars('protein', goals.protein, '')}
+    </div>
+
+    <button class="btn ghost" id="editGoals">Edit daily goals</button>
+  `;
+
+  el.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+    const [kind, v] = b.dataset.add.split(':');
+    addFuel(kind, kind === 'water' ? displayToMl(Number(v)) : Number(v));
+    render();
+  });
+  el.querySelectorAll('[data-custom]').forEach(b => b.onclick = () => customFuel(b.dataset.custom));
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const [kind, ts] = b.dataset.del.split(':');
+    removeFuel(kind, Number(ts));
+    render();
+  });
+  $('#editGoals').onclick = editGoals;
+}
+
+function customFuel(kind) {
+  const label = kind === 'water' ? `How much water? (${waterUnit()})` : 'How much protein? (g)';
+  const raw = prompt(label);
+  if (raw === null) return;
+  const v = Number(raw);
+  if (!v || v <= 0) { toast('Enter a number greater than zero'); return; }
+  addFuel(kind, kind === 'water' ? displayToMl(v) : v);
+  render();
+}
+
+function editGoals() {
+  const g = store.settings.goals;
+  const wu = waterUnit();
+  openSheet(`
+    <h2>Daily goals</h2>
+    <div class="goal-inputs">
+      <div class="goal-field">
+        <label>Water (${wu})</label>
+        <input id="goalWater" type="number" inputmode="numeric" min="1" value="${mlToDisplay(g.water)}">
+      </div>
+      <div class="goal-field">
+        <label>Protein (g)</label>
+        <input id="goalProtein" type="number" inputmode="numeric" min="1" value="${g.protein}">
+      </div>
+    </div>
+    <p class="goal-hint">A common target while lifting is around 1 gram of protein per pound of
+    bodyweight, and roughly half your bodyweight in ounces of water — more on training days.</p>
+    <button class="btn primary" id="saveGoals" style="margin-top:16px">Save goals</button>
+  `);
+  document.getElementById('saveGoals').onclick = () => {
+    const w = Number(document.getElementById('goalWater').value);
+    const p = Number(document.getElementById('goalProtein').value);
+    if (!w || !p || w <= 0 || p <= 0) { toast('Both goals need to be greater than zero'); return; }
+    store.settings.goals = { water: displayToMl(w), protein: p };
+    save(); closeSheet(); render(); toast('Goals updated');
+  };
+}
+
 /* ------------------------------ render: plan ------------------------------ */
 
 function renderPlan() {
@@ -757,3 +954,17 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 
 render();
+
+/* Opening sequence — runs once per load, tap to skip. */
+(function splash() {
+  const s = document.getElementById('splash');
+  if (!s) return;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dismiss = () => {
+    if (s.classList.contains('done')) return;
+    s.classList.add('done');
+    setTimeout(() => s.remove(), 500);
+  };
+  s.addEventListener('click', dismiss);
+  setTimeout(dismiss, reduced ? 0 : 1850);
+})();

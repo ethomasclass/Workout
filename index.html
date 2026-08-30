@@ -8,12 +8,21 @@
 <title>BEAST 30</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+
+<div class="splash" id="splash">
+  <div class="splash-inner">
+    <div class="splash-mark">B30</div>
+    <div class="splash-word">BEAST<span>30</span><i class="shine"></i></div>
+    <div class="splash-tag">Bench · Dumbbells · 30 minutes</div>
+    <div class="splash-bar"><i></i></div>
+  </div>
+</div>
 
 <header class="topbar">
   <button class="back" id="backBtn" hidden aria-label="Back">‹</button>
@@ -29,6 +38,7 @@
 
 <nav class="tabbar" id="tabbar">
   <button data-tab="train"   class="active"><span>◈</span>Train</button>
+  <button data-tab="fuel"><span>◍</span>Fuel</button>
   <button data-tab="plan"><span>▤</span>Plan</button>
   <button data-tab="history"><span>◷</span>History</button>
   <button data-tab="stats"><span>◮</span>Stats</button>

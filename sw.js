@@ -1,6 +1,6 @@
 /* Offline shell — the gym is where wifi goes to die. */
 const CACHE = 'beast30-v1';
-const ASSETS = ['./', './index.html', './styles.css', './data.js', './app.js', './icon.svg', './manifest.json'];
+const ASSETS = ['./', './index.html', './styles.css', './data.js', './app.js', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './manifest.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
